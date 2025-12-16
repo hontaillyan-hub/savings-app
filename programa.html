@@ -1,0 +1,1120 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#28a745">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>💰 Накопичення 1М</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS icons -->
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="icon-192.png">
+    
+    <style>
+        /* Мобільний стиль */
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 100%;
+            min-height: 100vh;
+            padding: 15px;
+            padding-bottom: 80px; /* Місце для навігації */
+        }
+        
+        /* Заголовок */
+        .app-header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            position: sticky;
+            top: 15px;
+            z-index: 100;
+        }
+        
+        .app-title {
+            color: #2d3748;
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .app-subtitle {
+            color: #718096;
+            margin: 5px 0 0 0;
+            font-size: 1rem;
+        }
+        
+        /* Поточний місяць */
+        .current-month-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 15px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            text-align: center;
+            border: 3px solid #4c51bf;
+        }
+        
+        .month-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #4c51bf;
+            margin: 10px 0;
+            line-height: 1;
+        }
+        
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:active {
+            transform: scale(0.98);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 8px 0;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        /* Прогрес бар */
+        .progress-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        
+        .progress-bar {
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38b2ac, #319795);
+            border-radius: 12px;
+            transition: width 0.6s ease;
+            width: 0%;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #2d3748;
+            margin: 10px 0;
+        }
+        
+        /* Форма введення */
+        .input-section {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        
+        .input-title {
+            color: #2d3748;
+            margin: 0 0 15px 0;
+            font-size: 1.3rem;
+        }
+        
+        .amount-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.5rem;
+            border: 3px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        .amount-input:focus {
+            outline: none;
+            border-color: #4c51bf;
+        }
+        
+        /* Кнопки */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #38b2ac, #319795);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f6ad55, #ed8936);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #fc8181, #f56565);
+            color: white;
+        }
+        
+        /* Списки */
+        .list-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        
+        .list-title {
+            color: #2d3748;
+            margin: 0 0 15px 0;
+            font-size: 1.3rem;
+        }
+        
+        .payments-list {
+            max-height: 300px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            transition: background 0.2s;
+        }
+        
+        .payment-item:active {
+            background: #f7fafc;
+        }
+        
+        .payment-item:last-child {
+            border-bottom: none;
+        }
+        
+        .payment-date {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        
+        .payment-amount {
+            font-weight: 700;
+            color: #38a169;
+            font-size: 1.1rem;
+        }
+        
+        /* Нижня навігація */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #718096;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .nav-btn:active {
+            color: #4c51bf;
+        }
+        
+        .nav-btn.active {
+            color: #4c51bf;
+            font-weight: 600;
+        }
+        
+        .nav-icon {
+            font-size: 1.5rem;
+        }
+        
+        /* Анімації */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Toast сповіщення */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #38a169;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            z-index: 10000;
+            font-weight: 600;
+            animation: slideDown 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translate(-50%, -20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        
+        /* Адаптивність */
+        @media (max-width: 400px) {
+            .buttons-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-card {
+                padding: 15px 10px;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Темна тема */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            }
+            
+            .app-header,
+            .current-month-card,
+            .stat-card,
+            .progress-container,
+            .input-section,
+            .list-container {
+                background: #2d3748;
+                color: #e2e8f0;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            }
+            
+            .app-title,
+            .input-title,
+            .list-title,
+            .progress-text {
+                color: #e2e8f0;
+            }
+            
+            .app-subtitle,
+            .stat-label,
+            .payment-date {
+                color: #a0aec0;
+            }
+            
+            .amount-input {
+                background: #4a5568;
+                border-color: #4a5568;
+                color: #e2e8f0;
+            }
+            
+            .payment-item {
+                border-bottom-color: #4a5568;
+            }
+            
+            .payment-item:active {
+                background: #4a5568;
+            }
+            
+            .bottom-nav {
+                background: #2d3748;
+                box-shadow: 0 -2px 20px rgba(0,0,0,0.3);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Заголовок -->
+        <header class="app-header">
+            <h1 class="app-title">💰 Накопичення 1М</h1>
+            <p class="app-subtitle">Мета: 1,000,000 грн за 60 місяців</p>
+        </header>
+        
+        <!-- Поточний місяць -->
+        <div class="current-month-card">
+            <div style="font-size: 1.2rem; color: #718096;">📅 Поточний місяць</div>
+            <div class="month-number" id="currentMonthDisplay">1</div>
+            <div style="margin-top: 15px;">
+                <div style="color: #718096; font-size: 1rem;">Внесено цього місяця:</div>
+                <div style="font-size: 2rem; font-weight: 800; color: #38a169;" id="currentMonthTotal">0 грн</div>
+            </div>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div style="color: #718096;">🎯 План/місяць</div>
+                <div class="stat-value" style="color: #4c51bf;" id="monthPlan">16,667 грн</div>
+            </div>
+            
+            <div class="stat-card">
+                <div style="color: #718096;">💵 Загалом</div>
+                <div class="stat-value" id="totalSaved">0 грн</div>
+            </div>
+            
+            <div class="stat-card">
+                <div style="color: #718096;">📊 Залишилось</div>
+                <div class="stat-value" style="color: #f56565;" id="remainingAmount">1,000,000 грн</div>
+            </div>
+            
+            <div class="stat-card">
+                <div style="color: #718096;">⏱️ Прогрес</div>
+                <div class="stat-value" id="progressPercent">0%</div>
+            </div>
+        </div>
+        
+        <!-- Прогрес бар -->
+        <div class="progress-container">
+            <div class="progress-text" id="progressText">Загальний прогрес: 0%</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <div style="text-align: center; color: #718096; font-size: 0.9rem; margin-top: 10px;">
+                Місяців: <span id="monthsCounter">0/60</span>
+            </div>
+        </div>
+        
+        <!-- Введення суми -->
+        <div class="input-section">
+            <h3 class="input-title">💳 Внесіть кошти</h3>
+            <input type="number" class="amount-input" id="amountInput" 
+                   placeholder="0 грн" inputmode="numeric" pattern="[0-9]*">
+            
+            <div class="buttons-grid">
+                <button class="btn btn-primary" onclick="addPayment()">
+                    <span>✅</span> Додати
+                </button>
+                <button class="btn btn-success" onclick="addPlanAmount()">
+                    <span>🎯</span> За планом
+                </button>
+                <button class="btn btn-warning" onclick="nextMonth()">
+                    <span>📅</span> Новий місяць
+                </button>
+                <button class="btn btn-danger" onclick="resetData()">
+                    <span>🔄</span> Скинути
+                </button>
+            </div>
+        </div>
+        
+        <!-- Внески цього місяця -->
+        <div class="list-container" id="currentMonthSection">
+            <h3 class="list-title">📊 Внески цього місяця</h3>
+            <div class="payments-list" id="currentPaymentsList">
+                <p style="text-align: center; color: #a0aec0; padding: 40px 20px;">
+                    Тут будуть відображатись ваші внески
+                </p>
+            </div>
+        </div>
+        
+        <!-- Історія місяців -->
+        <div class="list-container" id="historySection" style="display: none;">
+            <h3 class="list-title">📈 Історія місяців</h3>
+            <div class="payments-list" id="historyList">
+                <p style="text-align: center; color: #a0aec0; padding: 40px 20px;">
+                    Тут буде історія завершених місяців
+                </p>
+            </div>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="list-container" id="statsSection" style="display: none;">
+            <h3 class="list-title">📊 Детальна статистика</h3>
+            <div id="statsContent">
+                <div style="padding: 20px; text-align: center; color: #a0aec0;">
+                    Завантажуємо статистику...
+                </div>
+            </div>
+        </div>
+        
+        <!-- Нижня навігація -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" onclick="showSection('current')">
+                <span class="nav-icon">💳</span>
+                <span>Внески</span>
+            </button>
+            <button class="nav-btn" onclick="showSection('history')">
+                <span class="nav-icon">📈</span>
+                <span>Історія</span>
+            </button>
+            <button class="nav-btn" onclick="showSection('stats')">
+                <span class="nav-icon">📊</span>
+                <span>Статистика</span>
+            </button>
+            <button class="nav-btn" onclick="exportData()">
+                <span class="nav-icon">💾</span>
+                <span>Експорт</span>
+            </button>
+        </nav>
+    </div>
+
+    <script>
+        // ========== PWA ФУНКЦІОНАЛ ==========
+        
+        // Реєстрація Service Worker для офлайн роботи
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('Service Worker зареєстровано:', registration);
+                    })
+                    .catch(error => {
+                        console.log('Помилка реєстрації Service Worker:', error);
+                    });
+            });
+        }
+        
+        // Запит на додавання на робочий стіл
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Показати кнопку встановлення через 10 секунд
+            setTimeout(() => {
+                showInstallPrompt();
+            }, 10000);
+        });
+        
+        function showInstallPrompt() {
+            if (deferredPrompt) {
+                const installBtn = document.createElement('button');
+                installBtn.innerHTML = '📱 Додати на робочий стіл';
+                installBtn.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    border: none;
+                    padding: 12px 20px;
+                    border-radius: 25px;
+                    font-weight: 600;
+                    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+                    z-index: 10000;
+                    cursor: pointer;
+                    animation: pulse 2s infinite;
+                `;
+                installBtn.onclick = installApp;
+                document.body.appendChild(installBtn);
+            }
+        }
+        
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('Користувач встановив додаток');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+        
+        // ========== ОСНОВНІ ЗМІННІ ==========
+        let totalSaved = 0;
+        let currentMonth = 1;
+        let monthPlan = 16667;
+        let currentMonthPayments = [];
+        let completedMonths = [];
+        let currentSection = 'current';
+        
+        // ========== LOCALSTORAGE ФУНКЦІЇ ==========
+        
+        function saveAllData() {
+            const data = {
+                totalSaved,
+                currentMonth,
+                monthPlan,
+                currentMonthPayments,
+                completedMonths,
+                lastSave: Date.now()
+            };
+            
+            try {
+                localStorage.setItem('savingsAppData', JSON.stringify(data));
+                showToast('💾 Дані збережено');
+            } catch (e) {
+                console.error('Помилка збереження:', e);
+                showToast('⚠️ Помилка збереження', 'error');
+            }
+        }
+        
+        function loadAllData() {
+            try {
+                const saved = localStorage.getItem('savingsAppData');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    totalSaved = data.totalSaved || 0;
+                    currentMonth = data.currentMonth || 1;
+                    monthPlan = data.monthPlan || 16667;
+                    currentMonthPayments = data.currentMonthPayments || [];
+                    completedMonths = data.completedMonths || [];
+                    
+                    showToast('📱 Дані завантажено');
+                    return true;
+                }
+            } catch (e) {
+                console.error('Помилка завантаження:', e);
+            }
+            return false;
+        }
+        
+        function clearAllData() {
+            localStorage.removeItem('savingsAppData');
+            showToast('🗑️ Дані очищено');
+        }
+        
+        // ========== ОСНОВНІ ФУНКЦІЇ ==========
+        
+        function formatMoney(amount) {
+            return amount.toLocaleString('uk-UA') + ' грн';
+        }
+        
+        function addPayment() {
+            const input = document.getElementById('amountInput');
+            const amount = parseInt(input.value);
+            
+            if (!amount || amount <= 0) {
+                showToast('❌ Введіть суму більше 0', 'error');
+                input.focus();
+                return;
+            }
+            
+            if (amount > 1000000) {
+                showToast('❌ Сума занадто велика', 'error');
+                return;
+            }
+            
+            // Додаємо платіж
+            const payment = {
+                amount: amount,
+                date: new Date().toLocaleString('uk-UA'),
+                timestamp: Date.now()
+            };
+            
+            currentMonthPayments.push(payment);
+            totalSaved += amount;
+            
+            // Очищуємо поле
+            input.value = '';
+            input.focus();
+            
+            // Оновлюємо відображення
+            updateDisplay();
+            
+            // Зберігаємо
+            saveAllData();
+            
+            // Перевіряємо ціль
+            checkGoal();
+            
+            // Показуємо анімацію
+            showPaymentAnimation(amount);
+        }
+        
+        function addPlanAmount() {
+            const monthTotal = currentMonthPayments.reduce((sum, p) => sum + p.amount, 0);
+            const needed = Math.max(0, monthPlan - monthTotal);
+            
+            if (needed > 0) {
+                document.getElementById('amountInput').value = Math.round(needed);
+                addPayment();
+            } else {
+                showToast('🎉 Місячний план виконано!');
+            }
+        }
+        
+        function nextMonth() {
+            if (currentMonth >= 60) {
+                showToast('✅ Останній місяць досягнуто', 'success');
+                return;
+            }
+            
+            const monthTotal = currentMonthPayments.reduce((sum, p) => sum + p.amount, 0);
+            
+            // Зберігаємо місяць
+            const monthData = {
+                month: currentMonth,
+                payments: [...currentMonthPayments],
+                total: monthTotal,
+                completed: new Date().toLocaleDateString('uk-UA')
+            };
+            
+            completedMonths.push(monthData);
+            
+            // Перераховуємо план
+            updatePlan();
+            
+            // Переходимо до нового місяця
+            currentMonth++;
+            currentMonthPayments = [];
+            
+            // Оновлюємо та зберігаємо
+            updateDisplay();
+            saveAllData();
+            
+            showToast(`📅 Місяць ${currentMonth-1} завершено!`);
+        }
+        
+        function updatePlan() {
+            if (totalSaved >= 1000000) return;
+            
+            const monthsLeft = 60 - completedMonths.length;
+            if (monthsLeft > 0) {
+                const amountLeft = 1000000 - totalSaved;
+                monthPlan = Math.ceil(amountLeft / monthsLeft);
+            }
+        }
+        
+        function resetData() {
+            if (confirm('Видалити всі дані і почати спочатку?')) {
+                totalSaved = 0;
+                currentMonth = 1;
+                monthPlan = 16667;
+                currentMonthPayments = [];
+                completedMonths = [];
+                
+                clearAllData();
+                updateDisplay();
+                
+                showToast('🔄 Почато спочатку', 'success');
+            }
+        }
+        
+        function checkGoal() {
+            if (totalSaved >= 1000000) {
+                showToast('🎉 ВІТАЄМО! Мета досягнута!', 'success');
+                
+                // Додаємо спеціальну анімацію
+                const confetti = document.createElement('div');
+                confetti.innerHTML = '🎉🎊🥳';
+                confetti.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    font-size: 5rem;
+                    z-index: 10000;
+                    animation: pulse 1s infinite;
+                `;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+        
+        // ========== ВІДОБРАЖЕННЯ ==========
+        
+        function updateDisplay() {
+            // Поточний місяць
+            document.getElementById('currentMonthDisplay').textContent = currentMonth;
+            
+            // Сума за поточний місяць
+            const monthTotal = currentMonthPayments.reduce((sum, p) => sum + p.amount, 0);
+            document.getElementById('currentMonthTotal').textContent = formatMoney(monthTotal);
+            
+            // План
+            document.getElementById('monthPlan').textContent = formatMoney(monthPlan);
+            
+            // Загальна сума
+            document.getElementById('totalSaved').textContent = formatMoney(totalSaved);
+            
+            // Залишилось
+            const remaining = Math.max(0, 1000000 - totalSaved);
+            document.getElementById('remainingAmount').textContent = formatMoney(remaining);
+            
+            // Прогрес
+            const progressPercent = Math.min(100, (totalSaved / 1000000) * 100);
+            document.getElementById('progressBar').style.width = progressPercent + '%';
+            document.getElementById('progressText').textContent = `Загальний прогрес: ${progressPercent.toFixed(1)}%`;
+            document.getElementById('progressPercent').textContent = `${progressPercent.toFixed(1)}%`;
+            
+            // Місяці
+            document.getElementById('monthsCounter').textContent = `${currentMonth-1}/60`;
+            
+            // Оновлюємо списки
+            updateCurrentPayments();
+            updateHistory();
+            updateStats();
+        }
+        
+        function updateCurrentPayments() {
+            const list = document.getElementById('currentPaymentsList');
+            
+            if (currentMonthPayments.length === 0) {
+                list.innerHTML = `
+                    <p style="text-align: center; color: #a0aec0; padding: 40px 20px;">
+                        Тут будуть відображатись ваші внески
+                    </p>
+                `;
+                return;
+            }
+            
+            let html = '';
+            currentMonthPayments.slice().reverse().forEach((payment, index) => {
+                const isLast = index === 0;
+                html += `
+                    <div class="payment-item fade-in" style="${isLast ? 'background: #f0fff4;' : ''}">
+                        <div>
+                            <div>${payment.date}</div>
+                            ${isLast ? '<div style="font-size: 0.8rem; color: #38a169;">(останній)</div>' : ''}
+                        </div>
+                        <div class="payment-amount">+${formatMoney(payment.amount)}</div>
+                    </div>
+                `;
+            });
+            
+            // Додаємо підсумок
+            const monthTotal = currentMonthPayments.reduce((sum, p) => sum + p.amount, 0);
+            const status = monthTotal >= monthPlan ? '✅' : '⚠️';
+            html += `
+                <div class="payment-item" style="background: #e6fffa; font-weight: 800;">
+                    <div>Разом за місяць ${currentMonth}: ${status}</div>
+                    <div style="color: #234e52;">${formatMoney(monthTotal)}</div>
+                </div>
+            `;
+            
+            list.innerHTML = html;
+        }
+        
+        function updateHistory() {
+            const list = document.getElementById('historyList');
+            
+            if (completedMonths.length === 0) {
+                list.innerHTML = `
+                    <p style="text-align: center; color: #a0aec0; padding: 40px 20px;">
+                        Тут буде історія завершених місяців
+                    </p>
+                `;
+                return;
+            }
+            
+            let html = '';
+            completedMonths.slice().reverse().forEach(month => {
+                const status = month.total >= monthPlan ? '✅' : '⚠️';
+                html += `
+                    <div class="payment-item fade-in">
+                        <div>
+                            <div style="font-weight: 600;">Місяць ${month.month}</div>
+                            <div style="font-size: 0.9rem; color: #718096;">${month.completed}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 700; color: ${month.total >= monthPlan ? '#38a169' : '#f56565'}">
+                                ${formatMoney(month.total)} ${status}
+                            </div>
+                            <div style="font-size: 0.8rem; color: #a0aec0;">${month.payments.length} внесків</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            list.innerHTML = html;
+        }
+        
+        function updateStats() {
+            const container = document.getElementById('statsContent');
+            
+            const totalMonths = completedMonths.length;
+            const avgPerMonth = totalMonths > 0 ? 
+                completedMonths.reduce((sum, m) => sum + m.total, 0) / totalMonths : 0;
+            
+            const maxMonth = completedMonths.length > 0 ?
+                Math.max(...completedMonths.map(m => m.total)) : 0;
+            
+            const minMonth = completedMonths.length > 0 ?
+                Math.min(...completedMonths.filter(m => m.total > 0).map(m => m.total)) : 0;
+            
+            const monthsOnPlan = completedMonths.filter(m => m.total >= monthPlan).length;
+            
+            html = `
+                <div style="padding: 15px;">
+                    <div class="payment-item">
+                        <div>Завершено місяців:</div>
+                        <div style="font-weight: 700;">${totalMonths}</div>
+                    </div>
+                    <div class="payment-item">
+                        <div>Середній внесок за місяць:</div>
+                        <div style="font-weight: 700; color: #38a169;">${formatMoney(Math.round(avgPerMonth))}</div>
+                    </div>
+                    <div class="payment-item">
+                        <div>Найбільший місяць:</div>
+                        <div style="font-weight: 700; color: #38a169;">${formatMoney(maxMonth)}</div>
+                    </div>
+                    <div class="payment-item">
+                        <div>Найменший місяць:</div>
+                        <div style="font-weight: 700; color: ${minMonth > 0 ? '#f56565' : '#a0aec0'}">
+                            ${minMonth > 0 ? formatMoney(minMonth) : '0 грн'}
+                        </div>
+                    </div>
+                    <div class="payment-item">
+                        <div>Місяців за планом:</div>
+                        <div style="font-weight: 700;">${monthsOnPlan} з ${totalMonths}</div>
+                    </div>
+                    <div class="payment-item">
+                        <div>Поточний план:</div>
+                        <div style="font-weight: 700; color: #4c51bf;">${formatMoney(monthPlan)}</div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        // ========== UI ФУНКЦІЇ ==========
+        
+        function showSection(section) {
+            // Ховаємо всі секції
+            document.getElementById('currentMonthSection').style.display = 'none';
+            document.getElementById('historySection').style.display = 'none';
+            document.getElementById('statsSection').style.display = 'none';
+            
+            // Показуємо потрібну
+            if (section === 'current') {
+                document.getElementById('currentMonthSection').style.display = 'block';
+            } else if (section === 'history') {
+                document.getElementById('historySection').style.display = 'block';
+                updateHistory();
+            } else if (section === 'stats') {
+                document.getElementById('statsSection').style.display = 'block';
+                updateStats();
+            }
+            
+            // Оновлюємо активну кнопку навігації
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            currentSection = section;
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            
+            if (type === 'error') {
+                toast.style.background = '#f56565';
+            } else if (type === 'success') {
+                toast.style.background = '#38a169';
+            }
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function showPaymentAnimation(amount) {
+            const anim = document.createElement('div');
+            anim.innerHTML = `+${formatMoney(amount)}`;
+            anim.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 3rem;
+                font-weight: 800;
+                color: #38a169;
+                z-index: 10000;
+                opacity: 0;
+                animation: floatUp 1.5s ease-out;
+            `;
+            
+            document.body.appendChild(anim);
+            
+            setTimeout(() => anim.remove(), 1500);
+        }
+        
+        function exportData() {
+            const data = {
+                totalSaved,
+                currentMonth,
+                monthPlan,
+                currentMonthPayments,
+                completedMonths,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `накопичення-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+            
+            showToast('📤 Дані експортовано');
+        }
+        
+        // ========== ІНІЦІАЛІЗАЦІЯ ==========
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Запуск мобільного додатку...');
+            
+            // Завантажуємо дані
+            const loaded = loadAllData();
+            
+            // Оновлюємо відображення
+            updateDisplay();
+            
+            // Фокус на поле вводу
+            document.getElementById('amountInput').focus();
+            
+            // Додаємо обробник Enter
+            document.getElementById('amountInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addPayment();
+                }
+            });
+            
+            // Вимкнення скролу при дотику на iOS
+            document.addEventListener('touchmove', function(e) {
+                if (e.target.tagName === 'INPUT') {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            
+            // Зберігаємо при закритті
+            window.addEventListener('beforeunload', saveAllData);
+            
+            // Автозбереження кожні 30 секунд
+            setInterval(saveAllData, 30000);
+            
+            // Додаємо стилі для анімацій
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes floatUp {
+                    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    50% { opacity: 1; transform: translate(-50%, -150%) scale(1.2); }
+                    100% { opacity: 0; transform: translate(-50%, -200%) scale(1.5); }
+                }
+                
+                @keyframes slideDown {
+                    from { opacity: 0; transform: translate(-50%, -20px); }
+                    to { opacity: 1; transform: translate(-50%, 0); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            console.log('Додаток запущено успішно');
+        });
+    </script>
+</body>
+</html>
